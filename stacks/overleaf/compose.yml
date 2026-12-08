@@ -13,6 +13,11 @@ services:
       overleaf-redis:
         condition: service_started
     stop_grace_period: 60s
+    # OVERLEAF_INVITE_TOKEN_SECRET, written by Ansible.
+    # Optional only so `make stacks-test` validates offline; without it the app refuses to start.
+    env_file:
+      - path: .env
+        required: false
     environment:
       OVERLEAF_APP_NAME: Overleaf
       OVERLEAF_SITE_URL: https://overleaf.${DOMAIN:?set DOMAIN in .env}

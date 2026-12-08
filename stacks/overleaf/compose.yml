@@ -1,0 +1,83 @@
+# Overleaf Community Edition: collaborative LaTeX editor (overleaf.<domain>). Follows the upstream
+# compose (github.com/overleaf/overleaf/blob/main/docker-compose.yml). Versions are pinned on purpose:
+# not in auto_update_stacks, since upgrades may migrate the database.
+# CE has no compile sandbox: LaTeX runs inside the app container, so accounts are for trusted people
+# only (CE has no self sign-up; the admin creates them).
+services:
+  overleaf:
+    image: sharelatex/sharelatex:6.3.4
+    restart: unless-stopped
+    depends_on:
+      overleaf-mongo:
+        condition: service_healthy
+      overleaf-redis:
+        condition: service_started
+    stop_grace_period: 60s
+    environment:
+      OVERLEAF_APP_NAME: Overleaf
+      OVERLEAF_SITE_URL: https://overleaf.${DOMAIN:?set DOMAIN in .env}
+      OVERLEAF_ADMIN_EMAIL: diego@${DOMAIN}
+      OVERLEAF_MONGO_URL: mongodb://overleaf-mongo/sharelatex
+      OVERLEAF_REDIS_HOST: overleaf-redis
+      REDIS_HOST: overleaf-redis
+      # Behind Caddy (HTTPS): trust X-Forwarded-* and send cookies over HTTPS only.
+      OVERLEAF_BEHIND_PROXY: "true"
+      OVERLEAF_SECURE_COOKIE: "true"
+      ENABLED_LINKED_FILE_TYPES: "project_file,project_output_file"
+      ENABLE_CONVERSIONS: "true"
+      EMAIL_CONFIRMATION_DISABLED: "true"
+    volumes:
+      - overleaf_data:/var/lib/overleaf
+    # Compiles (pdflatex) run in this container, so the ceiling covers them: a heavy document fails
+    # its compile instead of pushing the other apps on the VPS into swap.
+    # shortcut: 1.5 GB fits the CX23 (4 GB); move to a CX33 if Beszel shows memory pressure.
+    mem_limit: 1536m
+    # No published port: only Caddy reaches it, on the shared "web" network.
+    networks:
+      - web
+      - overleaf
+
+  overleaf-mongo:
+    image: mongo:8.0
+    restart: unless-stopped
+    # Small WiredTiger cache: the default (half of the host RAM minus 1 GB) assumes a dedicated machine.
+    command: "--replSet overleaf --wiredTigerCacheSizeGB 0.25"
+    environment:
+      MONGO_INITDB_DATABASE: sharelatex
+    # The replica set member names itself overleaf-mongo; this lets the init script reach it.
+    extra_hosts:
+      - overleaf-mongo:127.0.0.1
+    volumes:
+      - overleaf_mongo:/data/db
+      - ./mongodb-init-replica-set.js:/docker-entrypoint-initdb.d/mongodb-init-replica-set.js:ro
+    healthcheck:
+      test: echo 'db.stats().ok' | mongosh localhost:27017/test --quiet
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 5
+    mem_limit: 512m
+    networks:
+      - overleaf
+
+  overleaf-redis:
+    image: redis:7.4
+    restart: unless-stopped
+    # Redis holds documents being edited before they are flushed to Mongo: keep them on restart.
+    command: redis-server --appendonly yes
+    volumes:
+      - overleaf_redis:/data
+    mem_limit: 128m
+    networks:
+      - overleaf
+
+volumes:
+  overleaf_data:     # project files, uploads, history
+  overleaf_mongo:    # users and projects
+  overleaf_redis:
+
+networks:
+  web:
+    external: true
+  # Mongo and Redis only talk to the app: they stay off the shared network.
+  overleaf:

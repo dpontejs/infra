@@ -156,6 +156,15 @@
   when: "'beszel' in stacks_enabled"
   notify: Restart beszel
 
+- name: Write overleaf environment
+  ansible.builtin.template:
+    src: overleaf.env.j2
+    dest: "{{ stacks_dir }}/overleaf/.env"
+    owner: "{{ deploy_user }}"
+    group: "{{ deploy_user }}"
+    mode: "0644"
+  when: "'overleaf' in stacks_enabled"
+
 - name: Create the status directory (read by the deploys page)
   ansible.builtin.file:
     path: "{{ status_dir }}"

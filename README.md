@@ -30,6 +30,7 @@ stack behind **Caddy** (automatic HTTPS), deployed by **GitHub Actions**, with b
   │   ├─ today.diegoponte.dev     → today (reminders PWA)
   │   ├─ geral.diegoponte.dev     → Geral (newsletters per team)
   │   ├─ hachibu.diegoponte.dev   → Hachibu (training & diet coach PWA)
+  │   ├─ overleaf.diegoponte.dev  → Overleaf CE (LaTeX editor)
   │   ├─ status.diegoponte.dev   → Uptime Kuma
   │   └─ monitor.diegoponte.dev  → Beszel (CPU, memory, disk, containers)
   ├─ Postgres + pgvector (shared)

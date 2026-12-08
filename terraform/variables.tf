@@ -58,7 +58,7 @@ variable "ipv4_only_subdomains" {
 variable "subdomains" {
   description = "Subdomains that point to the server, besides the apex (the domain itself)."
   type        = list(string)
-  default     = ["www", "status", "rag", "mlflow", "flamengo", "urubunews", "edutoria", "today", "geral", "hachibu", "monitor", "deploys"]
+  default     = ["www", "status", "rag", "mlflow", "flamengo", "urubunews", "edutoria", "today", "geral", "hachibu", "monitor", "deploys", "overleaf"]
 
   validation {
     condition     = alltrue([for s in var.subdomains : can(regex("^[a-z0-9]([a-z0-9-]*[a-z0-9])?$", s))])

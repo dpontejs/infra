@@ -39,6 +39,12 @@ newsletter_trigger_enabled: false
 # (confirmation); each newsletter sends from its own mailbox (teams.toml `sender`, geral repo).
 geral_public_url: "https://geral.{{ domain }}"
 geral_sender: "Geral <geral@{{ domain }}>"
+# Feature flags of the Geral, written into its .env. They live here and not as hand-edited lines in
+# the server's .env, because every playbook run rewrites that file from the template.
+geral_flags:
+  FIGURINHA: true
+  MANO_TORNEIO: true
+  GARRINCHA_TORNEIO: true
 # The VPS asks the Geral every 10 min which team editions are due and dispatches each one.
 geral_trigger_repo: dpontejs/geral
 geral_trigger_schedule: "*:0/10"

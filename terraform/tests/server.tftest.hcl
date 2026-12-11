@@ -10,6 +10,7 @@ mock_provider "cloudflare" {
 variables {
   admin_cidrs         = ["203.0.113.10/32"]
   ssh_public_key_path = "tests/fixtures/test_key.pub"
+  email_forward_to    = "owner@example.com"
 }
 
 run "defaults_create_cx23_in_nuremberg" {

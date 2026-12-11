@@ -32,6 +32,7 @@ mock_provider "cloudflare" {
 variables {
   admin_cidrs         = ["203.0.113.10/32"]
   ssh_public_key_path = "tests/fixtures/test_key.pub"
+  email_forward_to    = "owner@example.com"
 }
 
 run "apex_and_subdomains_point_to_the_server" {
@@ -143,5 +144,19 @@ run "admin_panels_are_ipv4_only" {
   assert {
     condition     = contains([for r in cloudflare_dns_record.ipv6 : r.name], "geral.diegoponte.dev")
     error_message = "Public sites keep their AAAA record"
+  }
+}
+
+run "newsletter_mailboxes_forward_to_the_owner" {
+  command = apply
+
+  assert {
+    condition     = [for m in cloudflare_email_routing_rule.newsletter["esquadrao"].matchers : m.value] == ["esquadrao@diegoponte.dev"]
+    error_message = "The rule must match the newsletter's sender address"
+  }
+
+  assert {
+    condition     = alltrue([for a in cloudflare_email_routing_rule.newsletter["esquadrao"].actions : a.type == "forward" && nonsensitive(tolist(a.value)) == tolist(["owner@example.com"])])
+    error_message = "The rule must forward to email_forward_to"
   }
 }

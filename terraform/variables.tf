@@ -65,3 +65,15 @@ variable "subdomains" {
     error_message = "Subdomains must be lowercase DNS labels (letters, digits and hyphens)."
   }
 }
+
+variable "newsletter_mailboxes" {
+  description = "Geral newsletter sender mailboxes (before the @) routed by Terraform to email_forward_to."
+  type        = list(string)
+  default     = ["esquadrao"]
+}
+
+variable "email_forward_to" {
+  description = "Where the newsletter mailboxes forward to: a destination address already verified in Cloudflare Email Routing. Kept in terraform.tfvars (the repo is public)."
+  type        = string
+  sensitive   = true
+}

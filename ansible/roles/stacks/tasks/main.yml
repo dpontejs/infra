@@ -156,6 +156,26 @@
   when: "'beszel' in stacks_enabled"
   notify: Restart beszel
 
+- name: Require overleaf secrets
+  ansible.builtin.assert:
+    that:
+      - lookup('env', 'OVERLEAF_INVITE_TOKEN_SECRET') | length >= 32
+    fail_msg: Set OVERLEAF_INVITE_TOKEN_SECRET (32+ chars, e.g. `openssl rand -hex 32`) in ~/.config/infra/secrets.env.
+    quiet: true
+  no_log: true
+  when: "'overleaf' in stacks_enabled"
+
+- name: Write overleaf environment
+  ansible.builtin.template:
+    src: overleaf.env.j2
+    dest: "{{ stacks_dir }}/overleaf/.env"
+    owner: "{{ deploy_user }}"
+    group: "{{ deploy_user }}"
+    mode: "0600"
+  no_log: true
+  when: "'overleaf' in stacks_enabled"
+  notify: Restart overleaf
+
 - name: Create the status directory (read by the deploys page)
   ansible.builtin.file:
     path: "{{ status_dir }}"

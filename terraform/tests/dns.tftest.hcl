@@ -44,6 +44,7 @@ run "apex_and_subdomains_point_to_the_server" {
       "rag.diegoponte.dev", "mlflow.diegoponte.dev", "flamengo.diegoponte.dev",
       "urubunews.diegoponte.dev", "edutoria.diegoponte.dev", "today.diegoponte.dev",
       "geral.diegoponte.dev", "hachibu.diegoponte.dev", "monitor.diegoponte.dev", "deploys.diegoponte.dev",
+      "overleaf.diegoponte.dev",
     ])
     error_message = "A records must cover the apex and every subdomain"
   }

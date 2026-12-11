@@ -70,6 +70,18 @@ hachibu.{$DOMAIN} {
 	reverse_proxy hachibu:8000
 }
 
+# Overleaf: LaTeX editor (stacks/overleaf). Login lives in the app; CE has no self sign-up.
+# /launchpad creates the first admin while none exists and then shows instance status: admin IPs only.
+overleaf.{$DOMAIN} {
+	import security_headers
+	@launchpad {
+		path /launchpad*
+		not remote_ip {$ADMIN_CIDRS}
+	}
+	respond @launchpad "Forbidden" 403
+	reverse_proxy overleaf:80
+}
+
 # Uptime Kuma: admin panel, only reachable from ADMIN_CIDRS.
 status.{$DOMAIN} {
 	import security_headers

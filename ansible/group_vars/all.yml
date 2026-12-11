@@ -45,6 +45,7 @@ geral_flags:
   FIGURINHA: true
   MANO_TORNEIO: true
   GARRINCHA_TORNEIO: true
+  INSTAGRAM_PUBLICAR: true  # needs GERAL_INSTAGRAM_USER_ID and GERAL_INSTAGRAM_TOKEN
 # The VPS asks the Geral every 10 min which team editions are due and dispatches each one.
 geral_trigger_repo: dpontejs/geral
 geral_trigger_schedule: "*:0/10"

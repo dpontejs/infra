@@ -67,9 +67,11 @@
     that:
       - lookup('env', 'GERAL_SUBSCRIBE_SECRET') | length >= 32
       - lookup('env', 'GERAL_API_TOKEN') | length >= 32
+      - lookup('env', 'HACHIBU_GERAL_SECRET') | length >= 32
       - lookup('env', 'FLAMENGO_NEWS_RESEND_API_KEY') | length > 0
     fail_msg: >-
-      Set GERAL_SUBSCRIBE_SECRET and GERAL_API_TOKEN (32+ chars, e.g. `openssl rand -hex 32`) in
+      Set GERAL_SUBSCRIBE_SECRET, GERAL_API_TOKEN and HACHIBU_GERAL_SECRET (shared with the Hachibu)
+      (32+ chars each, e.g. `openssl rand -hex 32`) in
       ~/.config/infra/secrets.env; the Resend key is the Urubu's (FLAMENGO_NEWS_RESEND_API_KEY).
     quiet: true
   no_log: true
@@ -122,13 +124,15 @@
   ansible.builtin.assert:
     that:
       - lookup('env', 'HACHIBU_SESSION_SECRET') | length >= 32
+      - lookup('env', 'HACHIBU_GERAL_SECRET') | length >= 32
       - lookup('env', 'HACHIBU_INVITE_CODE') | length > 0
       - lookup('env', 'HACHIBU_GEMINI_API_KEY') | length > 0
       - lookup('env', 'HACHIBU_VAPID_PRIVATE_KEY') | length > 0
       - lookup('env', 'HACHIBU_VAPID_PUBLIC_KEY') | length > 0
       - lookup('env', 'HACHIBU_VAPID_SUBJECT') is match('^(mailto:|https://)')
     fail_msg: >-
-      Set HACHIBU_SESSION_SECRET (32+ chars, e.g. `openssl rand -hex 32`), HACHIBU_INVITE_CODE
+      Set HACHIBU_SESSION_SECRET and HACHIBU_GERAL_SECRET (shared with the Geral)
+      (32+ chars each, e.g. `openssl rand -hex 32`), HACHIBU_INVITE_CODE
       (any non-empty code), HACHIBU_GEMINI_API_KEY (the coach's Gemini key) and HACHIBU_VAPID_*
       (`uv run python -m hachibu.push chaves` in the hachibu repo) in ~/.config/infra/secrets.env.
     quiet: true

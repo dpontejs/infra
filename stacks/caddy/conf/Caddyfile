@@ -70,6 +70,12 @@ hachibu.{$DOMAIN} {
 	reverse_proxy hachibu:8000
 }
 
+# Mandacaru: plant watering PWA (stacks/mandacaru). Login, invite code and session live in the app.
+mandacaru.{$DOMAIN} {
+	import security_headers
+	reverse_proxy mandacaru:8000
+}
+
 # Overleaf: LaTeX editor (stacks/overleaf). Login lives in the app; CE has no self sign-up.
 # /launchpad creates the first admin while none exists and then shows instance status: admin IPs only.
 overleaf.{$DOMAIN} {

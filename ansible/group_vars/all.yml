@@ -17,9 +17,9 @@ stacks_dir: /opt/stacks
 docker_web_subnet_ipv4: 172.18.0.0/16
 docker_web_subnet_ipv6: fd4d:6f6e:6974::/64
 # Started in this order; caddy first so the others are reachable as soon as they start.
-stacks_enabled: [caddy, uptime-kuma, portfolio, today, geral, hachibu, beszel, deploys, overleaf]
+stacks_enabled: [caddy, uptime-kuma, portfolio, today, geral, hachibu, mandacaru, beszel, deploys, overleaf]
 # Stacks deployed automatically when a new image is pushed (docs/features/auto-deploy.md).
-auto_update_stacks: [portfolio, today, geral, hachibu]
+auto_update_stacks: [portfolio, today, geral, hachibu, mandacaru]
 # Stacks taken down: their auto-deploy timer is disabled and their containers removed; volumes (data)
 # are kept. flamengo-news: the Urubu News lives in the Geral since geral docs/adr/0001, whose way back
 # exports from the Geral's database, not from this container.
@@ -62,6 +62,7 @@ watched_containers:
   - today-today-1
   - geral-geral-1
   - hachibu-hachibu-1
+  - mandacaru-mandacaru-1
   - beszel-beszel-1
   - beszel-beszel-agent-1
   - beszel-docker-proxy-1

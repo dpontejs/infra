@@ -155,9 +155,13 @@
     that:
       - lookup('env', 'MANDACARU_SESSION_SECRET') | length >= 32
       - lookup('env', 'MANDACARU_INVITE_CODE') | length > 0
+      - lookup('env', 'MANDACARU_VAPID_PRIVATE_KEY') | length > 0
+      - lookup('env', 'MANDACARU_VAPID_PUBLIC_KEY') | length > 0
+      - lookup('env', 'MANDACARU_VAPID_SUBJECT') is match('^(mailto:|https://)')
     fail_msg: >-
-      Set MANDACARU_SESSION_SECRET (32+ chars, e.g. `openssl rand -hex 32`) and MANDACARU_INVITE_CODE
-      (any non-empty code) in ~/.config/infra/secrets.env.
+      Set MANDACARU_SESSION_SECRET (32+ chars, e.g. `openssl rand -hex 32`), MANDACARU_INVITE_CODE
+      (any non-empty code) and MANDACARU_VAPID_* (`uv run python -m mandacaru.push chaves` in the
+      mandacaru repo) in ~/.config/infra/secrets.env.
     quiet: true
   no_log: true
   when: "'mandacaru' in stacks_enabled"

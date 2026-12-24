@@ -43,6 +43,7 @@ geral_sender: "Geral <geral@{{ domain }}>"
 # the server's .env, because every playbook run rewrites that file from the template.
 geral_flags:
   FIGURINHA: true
+  LEILAO: true  # the live auction game (geral PRs #221-#224)
   MANO_TORNEIO: true
   GARRINCHA_TORNEIO: true
   CORPO_NOVO: true  # the new 3D body in Mano, Garrincha and Figurinha (geral PRs #189-#193)

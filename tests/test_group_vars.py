@@ -29,7 +29,7 @@ class GroupVarsTest(unittest.TestCase):
         env = jinja2.Environment(trim_blocks=True)
         env.globals["lookup"] = lambda *_: ""
         rendered = env.from_string(template).render(VARS, ansible_managed="", domain="example.org")
-        for flag in ("FIGURINHA", "MANO_TORNEIO", "GARRINCHA_TORNEIO", "CORPO_NOVO", "CONTAS"):
+        for flag in ("FIGURINHA", "LEILAO", "MANO_TORNEIO", "GARRINCHA_TORNEIO", "CORPO_NOVO", "CONTAS"):
             self.assertIn(f"{flag}=true\n", rendered)
 
 

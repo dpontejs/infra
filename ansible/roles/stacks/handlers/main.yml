@@ -37,6 +37,12 @@
     state: present
     recreate: always
 
+- name: Restart mandacaru
+  community.docker.docker_compose_v2:
+    project_src: "{{ stacks_dir }}/mandacaru"
+    state: present
+    recreate: always
+
 - name: Restart beszel
   community.docker.docker_compose_v2:
     project_src: "{{ stacks_dir }}/beszel"

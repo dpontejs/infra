@@ -3,6 +3,10 @@ kind: Kustomization
 resources:
   - deployment.yaml
   - service.yaml
+  - ingress.yaml
+configMapGenerator:
+  - name: portfolio-caddy
+    files: [Caddyfile]
 images:
   - name: ghcr.io/dpontejs/portfolio
     newTag: sha-4306144d4c4c9043f717d29aae7277b4040a03d3

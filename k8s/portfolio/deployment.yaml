@@ -23,9 +23,10 @@ spec:
       containers:
         - name: portfolio
           image: ghcr.io/dpontejs/portfolio
+          args: [caddy, run, --config, /etc/caddy-cluster/Caddyfile, --adapter, caddyfile]
           ports:
             - name: http
-              containerPort: 80
+              containerPort: 8080
           resources:
             requests:
               cpu: 10m
@@ -49,6 +50,8 @@ spec:
               port: http
             periodSeconds: 30
           volumeMounts:
+            - name: caddy
+              mountPath: /etc/caddy-cluster
             - name: tmp
               mountPath: /data
               subPath: data
@@ -56,6 +59,9 @@ spec:
               mountPath: /config
               subPath: config
       volumes:
+        - name: caddy
+          configMap:
+            name: portfolio-caddy
         - name: tmp
           emptyDir:
             sizeLimit: 16Mi

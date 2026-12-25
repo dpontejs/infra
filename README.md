@@ -47,7 +47,8 @@ Each item is a vertical slice tracked as a GitHub issue.
 - [x] **Reverse proxy and first services** — Caddy with automatic HTTPS, portfolio and Uptime Kuma.
 - [x] **CI/CD deploy pipeline** — CI publishes images to GHCR; the VPS pulls and deploys them, with automatic rollback.
 - [x] **Resource monitoring** — Beszel hub + agent at `monitor.` (admin IPs only): host and per-container CPU, memory and network with history, e-mail alerts; ~0.3 % of a core and ~42 MiB of RAM ([page](docs/features/monitoring.md)).
-- [ ] **Shared database and backups** — Postgres + pgvector, scheduled backups to object storage, tested restore.
+- [x] **Backups** — daily, encrypted with restic, to Google Drive, with an alert when one is missing ([page](docs/features/backups.md)).
+- [ ] **Shared database** — Postgres + pgvector.
 - [ ] **Cloudflare Tunnel to the home GPU** — expose GPU services from the home PC securely.
 
 ## Learning guide

@@ -75,3 +75,14 @@ watched_containers:
 # Status page (docs/features/deploys.md): stack-update and status-snapshot write JSON here; the deploys
 # stack serves it read-only.
 status_dir: /var/lib/status
+
+# Daily backup to Google Drive (docs/features/backups.md). A new stack with data must be added here.
+backup_live_volumes:
+  - geral_geral_data
+  - hachibu_hachibu_data
+  - today_today_data
+  - mandacaru_mandacaru_data
+  - uptime-kuma_uptime_kuma_data
+  - beszel_beszel_data
+# MongoDB and Redis: copied only while Overleaf is stopped; if it runs, the backup reports failure.
+backup_offline_volumes: [overleaf_overleaf_data, overleaf_overleaf_mongo, overleaf_overleaf_redis]

@@ -85,5 +85,4 @@ History (`beszel_data`) was 1.3 MB after the first hour. For scale: the Python a
 
 ## Risks and open questions
 
-- Hub data (`beszel_data`) is not backed up yet: losing it loses history and alert settings, not
-  the stack (the shared backups feature on the roadmap will cover it).
+- Hub data (`beszel_data`) holds history and alert settings; it is in the daily [backup](backups.md).

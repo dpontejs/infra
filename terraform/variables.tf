@@ -66,6 +66,23 @@ variable "subdomains" {
   }
 }
 
+variable "cluster_hostnames" {
+  description = "Hostnames (\"@\" = the apex) already served by the shared k3s cluster instead of the VPS. They get no AAAA record: the cluster entrance is IPv4 only."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for h in var.cluster_hostnames : contains(concat(["@"], var.subdomains), h)])
+    error_message = "Every cluster hostname must be \"@\" or listed in subdomains."
+  }
+}
+
+variable "cluster_ipv4" {
+  description = "Public entrance (Traefik) of the shared cluster."
+  type        = string
+  default     = "163.176.105.242"
+}
+
 variable "newsletter_mailboxes" {
   description = "Geral newsletter sender mailboxes (before the @) routed by Terraform to email_forward_to."
   type        = list(string)

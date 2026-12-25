@@ -161,3 +161,25 @@ run "newsletter_mailboxes_forward_to_the_owner" {
     error_message = "The rule must forward to email_forward_to"
   }
 }
+
+run "cluster_hostnames_leave_the_vps" {
+  command = plan
+
+  variables {
+    cluster_hostnames = ["@", "today"]
+  }
+
+  assert {
+    condition = (
+      cloudflare_dns_record.ipv4["@"].content == var.cluster_ipv4 &&
+      cloudflare_dns_record.ipv4["today"].content == var.cluster_ipv4 &&
+      cloudflare_dns_record.ipv4["geral"].content != var.cluster_ipv4
+    )
+    error_message = "Only the moved hostnames point to the cluster"
+  }
+
+  assert {
+    condition     = !contains(keys(cloudflare_dns_record.ipv6), "@") && !contains(keys(cloudflare_dns_record.ipv6), "today") && contains(keys(cloudflare_dns_record.ipv6), "geral")
+    error_message = "A leftover AAAA would keep sending IPv6 visitors to the VPS"
+  }
+}

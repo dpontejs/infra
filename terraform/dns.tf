@@ -7,8 +7,8 @@ data "cloudflare_zone" "main" {
 locals {
   # "@" is the usual shorthand for the apex: the bare domain, without subdomain.
   hostnames = toset(concat(["@"], var.subdomains))
-  # Admin panels get no AAAA record (see var.ipv4_only_subdomains).
-  ipv6_hostnames = setsubtract(local.hostnames, var.ipv4_only_subdomains)
+  # Admin panels and hostnames moved to the cluster get no AAAA record.
+  ipv6_hostnames = setsubtract(local.hostnames, concat(var.ipv4_only_subdomains, var.cluster_hostnames))
 }
 
 # DNS only (proxied = false): visitors reach the server directly, so Caddy can obtain
@@ -19,7 +19,7 @@ resource "cloudflare_dns_record" "ipv4" {
   zone_id = data.cloudflare_zone.main.id
   name    = each.key == "@" ? var.domain : "${each.key}.${var.domain}"
   type    = "A"
-  content = hcloud_server.main.ipv4_address
+  content = contains(var.cluster_hostnames, each.key) ? var.cluster_ipv4 : hcloud_server.main.ipv4_address
   ttl     = 300
   proxied = false
   comment = "Managed by Terraform (infra)"

@@ -3,7 +3,7 @@ kind: CronJob
 metadata:
   name: geral-trigger
 spec:
-  suspend: true # see app.yaml: the VPS still dispatches the newsletters
+  suspend: true # off until the Geral moves: the VPS still dispatches the newsletters
   schedule: "*/10 * * * *"
   timeZone: America/Fortaleza
   concurrencyPolicy: Forbid

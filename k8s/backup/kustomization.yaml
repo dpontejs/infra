@@ -1,0 +1,10 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - cronjob.yaml
+configMapGenerator:
+  - name: backup-stage
+    files: [stage.py]
+images:
+  - name: ghcr.io/dpontejs/mandacaru
+    newTag: sha-9eccf0877087d5a8d9cd2a0a1ef275b48df627e6

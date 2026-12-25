@@ -1,0 +1,104 @@
+# Security context, probes, /tmp and the /data mount come from the patch in k8s/kustomization.yaml.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: geral
+  labels:
+    kind: python-app
+spec:
+  replicas: 0 # off until its data moves from the VPS: two copies would send every reminder twice
+  selector:
+    matchLabels:
+      app: geral
+  template:
+    metadata:
+      labels:
+        app: geral
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/dpontejs/geral
+          envFrom:
+            - configMapRef:
+                name: geral-config
+            - secretRef:
+                name: geral-env
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: geral-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: geral-data
+  annotations:
+    # Removing this file must never delete the data.
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  storageClassName: local-path-retain
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: geral
+spec:
+  selector:
+    app: geral
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: geral
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [geral.diegoponte.dev, urubunews.diegoponte.dev, flamengo.diegoponte.dev]
+      secretName: geral-tls
+  rules:
+    - host: geral.diegoponte.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: geral
+                port:
+                  name: http
+    - host: urubunews.diegoponte.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: geral
+                port:
+                  name: http
+    - host: flamengo.diegoponte.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: geral
+                port:
+                  name: http

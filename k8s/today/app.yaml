@@ -1,0 +1,84 @@
+# Security context, probes, /tmp and the /data mount come from the patch in k8s/kustomization.yaml.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: today
+  labels:
+    kind: python-app
+spec:
+  replicas: 0 # off until its data moves from the VPS: two copies would send every reminder twice
+  selector:
+    matchLabels:
+      app: today
+  template:
+    metadata:
+      labels:
+        app: today
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/dpontejs/today
+          envFrom:
+            - configMapRef:
+                name: today-config
+            - secretRef:
+                name: today-env
+          resources:
+            requests:
+              cpu: 50m
+              memory: 160Mi
+            limits:
+              memory: 1Gi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: today-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: today-data
+  annotations:
+    # Removing this file must never delete the data.
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  storageClassName: local-path-retain
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: today
+spec:
+  selector:
+    app: today
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: today
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [today.diegoponte.dev]
+      secretName: today-tls
+  rules:
+    - host: today.diegoponte.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: today
+                port:
+                  name: http

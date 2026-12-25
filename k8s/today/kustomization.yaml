@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - app.yaml
+configMapGenerator:
+  - name: today-config
+    literals:
+      - JOBS_ENABLED=true
+      - JOBS_SOURCES=greenhouse:ifoodcarreiras,greenhouse:inter,greenhouse:c6bank,greenhouse:xpinc,greenhouse:btgpactual,greenhouse:quintoandar,greenhouse:stone,greenhouse:vtex,greenhouse:wildlifestudios,greenhouse:hotmartcareersbr,gupy,ashby:nubank,lever:ciandt,eightfold:mercadolibre,oracle:picpay,himalayas,remotar,linkedin
+      - ANALYST=claude_cli
+      - HOME=/tmp
+images:
+  - name: ghcr.io/dpontejs/today
+    newTag: sha-a9f19b59db138220d70802185f6909b601a1cfcb

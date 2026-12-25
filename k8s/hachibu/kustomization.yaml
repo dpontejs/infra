@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - app.yaml
+configMapGenerator:
+  - name: hachibu-config
+    literals:
+      - GERAL_URL=https://geral.diegoponte.dev
+      - GERAL_API_URL=http://geral:8000
+images:
+  - name: ghcr.io/dpontejs/hachibu
+    newTag: sha-47766f81e875336abc282f07bd29be53837cbc6e

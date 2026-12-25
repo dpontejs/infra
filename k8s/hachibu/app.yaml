@@ -1,0 +1,84 @@
+# Security context, probes, /tmp and the /data mount come from the patch in k8s/kustomization.yaml.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hachibu
+  labels:
+    kind: python-app
+spec:
+  replicas: 0 # off until its data moves from the VPS: two copies would send every reminder twice
+  selector:
+    matchLabels:
+      app: hachibu
+  template:
+    metadata:
+      labels:
+        app: hachibu
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/dpontejs/hachibu
+          envFrom:
+            - configMapRef:
+                name: hachibu-config
+            - secretRef:
+                name: hachibu-env
+          resources:
+            requests:
+              cpu: 50m
+              memory: 160Mi
+            limits:
+              memory: 512Mi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: hachibu-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: hachibu-data
+  annotations:
+    # Removing this file must never delete the data.
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  storageClassName: local-path-retain
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hachibu
+spec:
+  selector:
+    app: hachibu
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hachibu
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [hachibu.diegoponte.dev]
+      secretName: hachibu-tls
+  rules:
+    - host: hachibu.diegoponte.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: hachibu
+                port:
+                  name: http

@@ -3,6 +3,11 @@ kind: Kustomization
 namespace: dponte
 resources:
   - portfolio
+  - mandacaru
+  - today
+  - hachibu
+  - geral
+  - backup
 patches:
   # Every workload runs on our own ARM node, which is tainted for us.
   - target:
@@ -22,3 +27,51 @@ patches:
                 operator: Equal
                 value: dponte
                 effect: NoSchedule
+  # The Python apps are the same container: uid 10001, read-only, SQLite in /data.
+  - target:
+      kind: Deployment
+      labelSelector: kind=python-app
+    patch: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: all
+      spec:
+        strategy:
+          type: Recreate # SQLite and in-process schedulers: never two copies at once
+        template:
+          spec:
+            automountServiceAccountToken: false
+            enableServiceLinks: false # Kubernetes would inject GERAL_PORT & co. next to the apps' settings
+            securityContext:
+              runAsNonRoot: true
+              runAsUser: 10001
+              fsGroup: 10001
+              seccompProfile:
+                type: RuntimeDefault
+            containers:
+              - name: app
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  readOnlyRootFilesystem: true
+                  capabilities:
+                    drop: [ALL]
+                startupProbe:
+                  tcpSocket:
+                    port: 8000
+                  periodSeconds: 2
+                  failureThreshold: 60
+                livenessProbe:
+                  tcpSocket:
+                    port: 8000
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                volumeMounts:
+                  - name: data
+                    mountPath: /data
+                  - name: tmp
+                    mountPath: /tmp
+            volumes:
+              - name: tmp
+                emptyDir:
+                  sizeLimit: 1Gi

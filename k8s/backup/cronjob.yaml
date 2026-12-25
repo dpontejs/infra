@@ -1,0 +1,116 @@
+# Same scheme as the VPS (main: docs/features/backups.md): restic, encrypted, to Google Drive, in its own
+# folder with its own password. local-path volumes have no replica: this is the only copy of the data.
+# An app with data must be added to the volumes below.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup
+spec:
+  schedule: "45 3 * * *"
+  timeZone: America/Fortaleza
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 43200
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 3600
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          nodeSelector:
+            dono: dponte
+          tolerations:
+            - key: dono
+              operator: Equal
+              value: dponte
+              effect: NoSchedule
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          initContainers:
+            - name: rclone # the restic image does not have it
+              image: rclone/rclone:1.76.1
+              command: [cp, /usr/local/bin/rclone, /tools/rclone]
+              resources: &small
+                requests:
+                  cpu: 20m
+                  memory: 64Mi
+                limits:
+                  memory: 256Mi
+              securityContext: &locked
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - {name: tools, mountPath: /tools}
+            - name: stage
+              image: ghcr.io/dpontejs/mandacaru # any of our images: it only needs Python
+              command: [python, /scripts/stage.py]
+              resources: *small
+              securityContext: *locked
+              volumeMounts:
+                - {name: scripts, mountPath: /scripts}
+                - {name: staging, mountPath: /staging}
+                - {name: geral, mountPath: /volumes/geral}
+                - {name: hachibu, mountPath: /volumes/hachibu}
+                - {name: mandacaru, mountPath: /volumes/mandacaru}
+                - {name: today, mountPath: /volumes/today}
+          containers:
+            - name: restic
+              image: restic/restic:0.20.0
+              command: [sh, -ec]
+              args:
+                - |
+                  export PATH=/tools:$PATH
+                  restic cat config >/dev/null 2>&1 || restic init
+                  restic unlock
+                  restic backup --host cluster /staging
+                  restic forget --prune --keep-daily 7 --keep-weekly 4 --keep-monthly 6
+                  restic check
+              envFrom:
+                - secretRef:
+                    name: backup-env
+              env:
+                - {name: HOME, value: /tmp}
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  memory: 512Mi
+              securityContext: *locked
+              volumeMounts:
+                - {name: tools, mountPath: /tools}
+                - {name: staging, mountPath: /staging}
+                - {name: tmp, mountPath: /tmp}
+          volumes:
+            - name: scripts
+              configMap:
+                name: backup-stage
+            - name: tools
+              emptyDir: {}
+            - name: staging
+              emptyDir: {}
+            - name: tmp
+              emptyDir: {}
+            - name: geral
+              persistentVolumeClaim:
+                claimName: geral-data
+            - name: hachibu
+              persistentVolumeClaim:
+                claimName: hachibu-data
+            - name: mandacaru
+              persistentVolumeClaim:
+                claimName: mandacaru-data
+            - name: today
+              persistentVolumeClaim:
+                claimName: today-data

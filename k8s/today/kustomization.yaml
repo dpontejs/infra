@@ -11,4 +11,4 @@ configMapGenerator:
       - HOME=/tmp
 images:
   - name: ghcr.io/dpontejs/today
-    newTag: sha-a9f19b59db138220d70802185f6909b601a1cfcb
+    newTag: sha-57da25cf067d71fee7b0260f6c8dd3de0ef80227

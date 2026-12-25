@@ -60,7 +60,6 @@ spec:
               volumeMounts:
                 - {name: scripts, mountPath: /scripts}
                 - {name: staging, mountPath: /staging}
-                - {name: geral, mountPath: /volumes/geral}
                 - {name: hachibu, mountPath: /volumes/hachibu}
                 - {name: mandacaru, mountPath: /volumes/mandacaru}
                 - {name: today, mountPath: /volumes/today}
@@ -102,9 +101,6 @@ spec:
               emptyDir: {}
             - name: tmp
               emptyDir: {}
-            - name: geral
-              persistentVolumeClaim:
-                claimName: geral-data
             - name: hachibu
               persistentVolumeClaim:
                 claimName: hachibu-data

@@ -7,7 +7,7 @@ resources:
   - mandacaru
   - today
   - hachibu
-  - geral
+  # geral/ is ready but off: ESPN, which its match calendars need, answers 403 to this node's IP.
   - backup
 patches:
   # Every workload runs on our own ARM node, which is tainted for us.

@@ -6,7 +6,7 @@ metadata:
   labels:
     kind: python-app
 spec:
-  replicas: 0 # off until its data moves from the VPS: two copies would send every reminder twice
+  replicas: 1
   selector:
     matchLabels:
       app: hachibu

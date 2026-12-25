@@ -28,6 +28,7 @@ for app in ("geral", "hachibu", "mandacaru", "today"):
     items.append(secret(f"{app}-env", {name: os.environ.get(var, "") for name, var in LOOKUP.findall(template)}))
 
 env = os.environ
+items.append(secret("geral-trigger-env", {"GITHUB_TOKEN": env.get("GERAL_GITHUB_TOKEN", "")}))
 items.append(secret("backup-env", {
     "RESTIC_REPOSITORY": "rclone:gdrive:cluster-backup",
     "RESTIC_PASSWORD": env.get("BACKUP_CLUSTER_RESTIC_PASSWORD", ""),

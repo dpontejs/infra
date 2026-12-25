@@ -2,7 +2,10 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - app.yaml
+  - trigger.yaml
 configMapGenerator:
+  - name: geral-trigger
+    files: [trigger.py]
   - name: geral-config
     literals:
       - PUBLIC_URL=https://geral.diegoponte.dev

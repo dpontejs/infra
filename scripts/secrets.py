@@ -38,4 +38,9 @@ items.append(secret("backup-env", {
     "RCLONE_CONFIG_GDRIVE_CLIENT_SECRET": env.get("BACKUP_DRIVE_CLIENT_SECRET", ""),
     "RCLONE_CONFIG_GDRIVE_TOKEN": env.get("BACKUP_DRIVE_TOKEN", ""),
 }))
+items.append(secret("backup-alert-env", {
+    "RESEND_API_KEY": env.get("FLAMENGO_NEWS_RESEND_API_KEY", ""),
+    "NOTIFY_EMAIL": env.get("FLAMENGO_NEWS_NOTIFY_EMAIL", ""),
+    "ALERT_FROM": "Cluster <geral@diegoponte.dev>",
+}))
 print(json.dumps({"apiVersion": "v1", "kind": "List", "items": items}))

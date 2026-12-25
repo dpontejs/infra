@@ -6,7 +6,7 @@ metadata:
   labels:
     kind: python-app
 spec:
-  replicas: 1
+  replicas: 0 # stays on the VPS: ESPN, which the match calendars need, answers 403 to this node's IP
   selector:
     matchLabels:
       app: geral

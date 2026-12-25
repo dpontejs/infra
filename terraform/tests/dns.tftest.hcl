@@ -33,6 +33,7 @@ variables {
   admin_cidrs         = ["203.0.113.10/32"]
   ssh_public_key_path = "tests/fixtures/test_key.pub"
   email_forward_to    = "owner@example.com"
+  cluster_hostnames   = []
 }
 
 run "apex_and_subdomains_point_to_the_server" {

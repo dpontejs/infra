@@ -87,6 +87,7 @@ killing processes. `vm.swappiness = 10` tells Linux to prefer RAM and use swap o
   `live-restore` (containers keep running while the Docker daemon restarts/upgrades).
 - Adds `deploy` to the `docker` group.
 - A **systemd timer** prunes unused images/containers older than 7 days, every Sunday at 05:00.
+  A second timer removes replaced (untagged) images every day at 04:30, keeping `:rollback`.
   Volumes are never pruned — they hold data.
 
 > ⚠️ Being in the `docker` group is **equivalent to root**: whoever can run containers can mount the

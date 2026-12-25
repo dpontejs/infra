@@ -66,6 +66,7 @@ metadata:
   name: geral
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt
+    traefik.ingress.kubernetes.io/router.middlewares: dponte-security-headers@kubernetescrd
 spec:
   ingressClassName: traefik
   tls:

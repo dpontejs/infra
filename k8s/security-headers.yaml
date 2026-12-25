@@ -1,0 +1,12 @@
+# Same headers the VPS's Caddy adds. The portfolio sets its own (k8s/portfolio/Caddyfile).
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: security-headers
+spec:
+  headers:
+    customResponseHeaders:
+      Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+      X-Content-Type-Options: nosniff
+      Referrer-Policy: strict-origin-when-cross-origin
+      Server: "" # removes it

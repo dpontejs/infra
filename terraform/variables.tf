@@ -69,7 +69,7 @@ variable "subdomains" {
 variable "cluster_hostnames" {
   description = "Hostnames (\"@\" = the apex) already served by the shared k3s cluster instead of the VPS. They get no AAAA record: the cluster entrance is IPv4 only."
   type        = list(string)
-  default     = ["@", "www", "mandacaru", "today", "hachibu"]
+  default     = ["@", "www", "mandacaru", "today", "hachibu", "geral", "urubunews", "flamengo"]
 
   validation {
     condition     = alltrue([for h in var.cluster_hostnames : contains(concat(["@"], var.subdomains), h)])

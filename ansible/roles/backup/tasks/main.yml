@@ -1,0 +1,56 @@
+---
+# Daily encrypted backup of the stacks' data to Google Drive (docs/features/backups.md).
+- name: Require the backup secrets
+  ansible.builtin.assert:
+    that: lookup('env', item) | length > 0
+    fail_msg: "Set {{ item }} in ~/.config/infra/secrets.env (docs/features/backups.md)."
+    quiet: true
+  loop:
+    - BACKUP_RESTIC_PASSWORD
+    - BACKUP_DRIVE_CLIENT_ID
+    - BACKUP_DRIVE_CLIENT_SECRET
+    - BACKUP_DRIVE_TOKEN
+    - UPTIME_KUMA_BACKUP_PUSH_TOKEN
+
+- name: Install restic and rclone
+  ansible.builtin.apt:
+    name: [restic, rclone]
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Install vps-backup
+  ansible.builtin.copy:
+    src: vps-backup
+    dest: /usr/local/bin/vps-backup
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Write vps-backup's environment (read by systemd only)
+  ansible.builtin.template:
+    src: vps-backup.env.j2
+    dest: /etc/vps-backup.env
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+
+- name: Install vps-backup's systemd units
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop: [vps-backup.service, vps-backup.timer]
+  notify: Reload systemd for vps-backup
+
+- name: Apply unit changes before enabling the timer
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable the vps-backup timer
+  ansible.builtin.systemd_service:
+    name: vps-backup.timer
+    state: started
+    enabled: true

@@ -1,0 +1,22 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Back up the stacks' data to Google Drive, encrypted by restic
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+# root: reads Docker's volumes and the stacks' .env files.
+EnvironmentFile=/etc/vps-backup.env
+StateDirectory=vps-backup
+StateDirectoryMode=0700
+CacheDirectory=vps-backup
+Environment=RESTIC_CACHE_DIR=/var/cache/vps-backup
+Environment=HOME=/var/lib/vps-backup
+ExecStart=/usr/local/bin/vps-backup
+TimeoutStartSec=2h
+Nice=10
+IOSchedulingClass=idle
+ProtectSystem=full
+PrivateTmp=yes
+NoNewPrivileges=yes

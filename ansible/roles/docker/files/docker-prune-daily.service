@@ -1,0 +1,9 @@
+[Unit]
+Description=Remove untagged Docker images older than 24 hours
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+# Several deploys a day pile up faster than the weekly cleanup. Untagged only: ":rollback" stays.
+ExecStart=/usr/bin/docker image prune --force --filter "until=24h"

@@ -38,18 +38,19 @@
     groups: docker
     append: true
 
-- name: Install weekly cleanup of unused images
+- name: Install cleanup of unused images
   ansible.builtin.copy:
     src: "{{ item }}"
     dest: "/etc/systemd/system/{{ item }}"
     owner: root
     group: root
     mode: "0644"
-  loop: [docker-prune.service, docker-prune.timer]
+  loop: [docker-prune.service, docker-prune.timer, docker-prune-daily.service, docker-prune-daily.timer]
 
-- name: Enable weekly cleanup timer
+- name: Enable cleanup timers
   ansible.builtin.systemd_service:
-    name: docker-prune.timer
+    name: "{{ item }}"
     state: started
     enabled: true
     daemon_reload: true
+  loop: [docker-prune.timer, docker-prune-daily.timer]

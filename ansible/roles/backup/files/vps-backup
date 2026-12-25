@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Daily encrypted backup of the stacks' data to Google Drive (docs/features/backups.md).
+
+SQLite files go through SQLite's own backup API, so a running app never yields a torn copy. Any
+failure still backs up everything else, exits 1 and pushes "down" to Uptime Kuma; if the timer stops,
+the pushes stop and Kuma alerts as well.
+"""
+
+import os
+import shutil
+import sqlite3
+import subprocess
+import sys
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+VOLUMES = Path(os.environ.get("DOCKER_VOLUMES_DIR", "/var/lib/docker/volumes"))
+STAGING = Path(os.environ["STATE_DIRECTORY"]) / "staging"
+
+
+def run(*cmd: str) -> str:
+    return subprocess.run(cmd, check=True, stdout=subprocess.PIPE, text=True).stdout.strip()
+
+
+def is_sqlite(path: Path) -> bool:
+    with path.open("rb") as f:
+        return f.read(16) == b"SQLite format 3\0"
+
+
+def stage(volume: str) -> None:
+    source = VOLUMES / volume / "_data"
+    if not source.is_dir():
+        raise FileNotFoundError(f"volume {volume} not found")
+    for path in source.rglob("*"):
+        if path.is_symlink() or not path.is_file():
+            continue
+        base = path.with_name(path.name[:-4])
+        if path.name.endswith(("-wal", "-shm")) and base.is_file() and is_sqlite(base):
+            continue  # already merged into the copy of the database
+        target = STAGING / volume / path.relative_to(source)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if is_sqlite(path):
+            live = sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True)
+            copy = sqlite3.connect(target)
+            live.backup(copy)
+            copy.close()
+            live.close()
+        else:
+            shutil.copy2(path, target)
+
+
+def backup() -> list[str]:
+    failures = []
+    shutil.rmtree(STAGING, ignore_errors=True)
+    STAGING.mkdir(parents=True, mode=0o700)
+    try:
+        # Offline volumes hold databases without a safe live copy (MongoDB): only while stopped.
+        offline = os.environ["OFFLINE_VOLUMES"].split()
+        for volume in os.environ["LIVE_VOLUMES"].split() + offline:
+            try:
+                if volume in offline and run("docker", "ps", "-q", "--filter", f"volume={volume}"):
+                    raise RuntimeError(f"{volume} is in use, stop its stack to back it up")
+                stage(volume)
+            except (OSError, RuntimeError, sqlite3.Error, subprocess.CalledProcessError) as error:
+                failures.append(f"{volume}: {error}")
+        run("restic", "unlock")
+        # .env files included: without them the stacks do not start.
+        run("restic", "backup", "--quiet", str(STAGING), os.environ["STACKS_DIR"])
+        run("restic", "forget", "--quiet", "--prune",
+            "--keep-daily", "7", "--keep-weekly", "4", "--keep-monthly", "6")
+        run("restic", "check", "--quiet")
+    except (OSError, subprocess.CalledProcessError) as error:
+        failures.append(str(error))
+    finally:
+        shutil.rmtree(STAGING, ignore_errors=True)
+    return failures
+
+
+def push(failures: list[str]) -> None:
+    # By IP on the "web" network, like container-watch: the public domain answers 403 from here.
+    ip = run("docker", "inspect", "-f", '{{(index .NetworkSettings.Networks "web").IPAddress}}',
+             os.environ["KUMA_CONTAINER"])
+    query = urllib.parse.urlencode({"status": "down" if failures else "up",
+                                    "msg": "; ".join(failures)[:200] or "OK"})
+    urllib.request.urlopen(f"http://{ip}:3001/api/push/{os.environ['PUSH_TOKEN']}?{query}", timeout=10)
+
+
+if __name__ == "__main__":
+    failed = backup()
+    for failure in failed:
+        print(failure, file=sys.stderr)
+    push(failed)
+    sys.exit(1 if failed else 0)

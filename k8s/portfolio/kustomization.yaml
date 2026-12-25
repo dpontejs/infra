@@ -9,4 +9,4 @@ configMapGenerator:
     files: [Caddyfile]
 images:
   - name: ghcr.io/dpontejs/portfolio
-    newTag: sha-4306144d4c4c9043f717d29aae7277b4040a03d3
+    newTag: sha-0b7fadf10373f3f1a0ea22a560e9c37578991abe

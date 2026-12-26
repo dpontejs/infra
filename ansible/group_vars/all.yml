@@ -17,14 +17,14 @@ stacks_dir: /opt/stacks
 docker_web_subnet_ipv4: 172.18.0.0/16
 docker_web_subnet_ipv6: fd4d:6f6e:6974::/64
 # Started in this order; caddy first so the others are reachable as soon as they start.
-stacks_enabled: [caddy, uptime-kuma, beszel, deploys, overleaf]
+stacks_enabled: [caddy, beszel, deploys, overleaf]
 # Stacks deployed automatically when a new image is pushed (docs/features/auto-deploy.md).
 auto_update_stacks: []
 # Stacks taken down: their auto-deploy timer is disabled and their containers removed; volumes (data)
 # are kept. flamengo-news: the Urubu News lives in the Geral since geral docs/adr/0001, whose way back
 # exports from the Geral's database, not from this container. portfolio, today, hachibu, mandacaru and geral run in
 # the shared k3s cluster since 2026-12-25 (branch `cluster`); their old volumes stay here as the way back.
-retired_stacks: [flamengo-news, portfolio, today, hachibu, mandacaru, geral]
+retired_stacks: [flamengo-news, portfolio, today, hachibu, mandacaru, geral, uptime-kuma]
 # admin_cidrs comes from Terraform (terraform.tfvars) through the generated inventory.
 # Urubu News (Flamengo newsletter) sign-up page. Secrets come from the admin machine's environment
 # (~/.config/infra/secrets.env, sourced by `make configure`), never from the repo.
@@ -55,10 +55,9 @@ geral_trigger_repo: dpontejs/geral
 geral_trigger_schedule: "*:0/10"
 newsletter_trigger_schedule: "*:0/10"
 # Containers that must always be running: container-watch pushes "down" to Uptime Kuma when one is
-# not (docs/features/monitoring.md). pathoxp lives in /opt/pathoxp, outside this repo; edutoria is stopped.
+# not (docs/features/monitoring.md). Only what is left on the VPS.
 watched_containers:
   - caddy-caddy-1
-  - uptime-kuma-uptime-kuma-1
   - beszel-beszel-1
   - beszel-beszel-agent-1
   - beszel-docker-proxy-1
@@ -66,8 +65,6 @@ watched_containers:
   - overleaf-overleaf-1
   - overleaf-overleaf-mongo-1
   - overleaf-overleaf-redis-1
-  - pathoxp-mcp-1
-  - pathoxp-cloudflared-1
 # Status page (docs/features/deploys.md): stack-update and status-snapshot write JSON here; the deploys
 # stack serves it read-only.
 status_dir: /var/lib/status

@@ -7,7 +7,7 @@ metadata:
   labels:
     node: micro
 spec:
-  replicas: 0 # off until its data arrives from the VPS
+  replicas: 1
   strategy:
     type: Recreate # SQLite
   selector:

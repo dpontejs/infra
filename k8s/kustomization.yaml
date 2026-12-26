@@ -9,6 +9,7 @@ resources:
   - hachibu
   - geral
   - backup
+  - uptime-kuma
 patches:
   # Every workload runs on our own ARM node, which is tainted for us.
   - target:
@@ -27,6 +28,29 @@ patches:
               - key: dono
                 operator: Equal
                 value: dponte
+                effect: NoSchedule
+  # The Micro node has a second taint: only what asks for it goes there.
+  - target:
+      kind: Deployment
+      labelSelector: node=micro
+    patch: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: all
+      spec:
+        template:
+          spec:
+            nodeSelector:
+              tamanho: micro
+            tolerations:
+              - key: dono
+                operator: Equal
+                value: dponte
+                effect: NoSchedule
+              - key: tamanho
+                operator: Equal
+                value: micro
                 effect: NoSchedule
   # The Python apps are the same container: uid 10001, read-only, SQLite in /data.
   - target:

@@ -27,6 +27,13 @@ mock_provider "cloudflare" {
       id = "zone-123"
     }
   }
+
+  override_data {
+    target = data.cloudflare_zone.geral
+    values = {
+      id = "zone-geral"
+    }
+  }
 }
 
 variables {
@@ -182,5 +189,19 @@ run "cluster_hostnames_leave_the_vps" {
   assert {
     condition     = !contains(keys(cloudflare_dns_record.ipv6), "@") && !contains(keys(cloudflare_dns_record.ipv6), "today") && contains(keys(cloudflare_dns_record.ipv6), "geral")
     error_message = "A leftover AAAA would keep sending IPv6 visitors to the VPS"
+  }
+}
+
+run "the_geral_domain_goes_to_the_cluster_in_its_own_zone" {
+  command = apply
+
+  assert {
+    condition     = toset([for r in cloudflare_dns_record.geral : r.name]) == toset(["jogageral.com.br", "www.jogageral.com.br"])
+    error_message = "The apex and www must have records"
+  }
+
+  assert {
+    condition     = alltrue([for r in cloudflare_dns_record.geral : r.zone_id == "zone-geral" && r.type == "A" && r.content == var.cluster_ipv4 && !r.proxied])
+    error_message = "The records must be plain A records to the cluster, in the Geral's zone"
   }
 }

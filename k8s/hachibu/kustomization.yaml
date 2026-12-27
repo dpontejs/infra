@@ -5,8 +5,8 @@ resources:
 configMapGenerator:
   - name: hachibu-config
     literals:
-      - GERAL_URL=https://geral.diegoponte.dev
-      - GERAL_API_URL=https://geral.diegoponte.dev
+      - GERAL_URL=https://jogageral.com.br
+      - GERAL_API_URL=https://jogageral.com.br
 images:
   - name: ghcr.io/dpontejs/hachibu
     newTag: sha-8c585a655b4fbf10a65bc4619ccee30f467d74e0

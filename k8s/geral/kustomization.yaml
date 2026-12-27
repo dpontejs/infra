@@ -9,7 +9,8 @@ configMapGenerator:
     files: [trigger.py]
   - name: geral-config
     literals:
-      - PUBLIC_URL=https://geral.diegoponte.dev
+      - PUBLIC_URL=https://jogageral.com.br
+      - MOVED_HOSTS=geral.diegoponte.dev,www.jogageral.com.br
       - NEWSLETTER_FROM=Geral <geral@diegoponte.dev>
       - LEGACY_TEAM=flamengo
       - LEGACY_HOSTS=urubunews.diegoponte.dev,flamengo.diegoponte.dev

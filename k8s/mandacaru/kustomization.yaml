@@ -4,4 +4,4 @@ resources:
   - app.yaml
 images:
   - name: ghcr.io/dpontejs/mandacaru
-    newTag: sha-4efab840a8a87e467c549ab83ef04ca166eac103
+    newTag: sha-56c054897c846d76a9ac06e3fcd40c7d07ff2101

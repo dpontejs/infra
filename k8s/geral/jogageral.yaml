@@ -1,0 +1,35 @@
+# The Geral's own domain, apart from app.yaml's Ingress: its certificate is asked for on its own,
+# so a failure here never touches the one of the diegoponte.dev names.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: geral-jogageral
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    traefik.ingress.kubernetes.io/router.middlewares: dponte-security-headers@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [jogageral.com.br, www.jogageral.com.br]
+      secretName: jogageral-tls
+  rules:
+    - host: jogageral.com.br
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: geral
+                port:
+                  name: http
+    - host: www.jogageral.com.br
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: geral
+                port:
+                  name: http

@@ -24,4 +24,4 @@ configMapGenerator:
       - INSTAGRAM_PUBLICAR=true
 images:
   - name: ghcr.io/dpontejs/geral
-    newTag: sha-b38d51e5e78a6ebf81d2e10c460b54cc421ff04f
+    newTag: sha-a416dc7878c510d74b3969cc7fd6991a2fd55fe9

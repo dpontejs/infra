@@ -68,7 +68,7 @@ Requirements: Terraform ≥ 1.9, Ansible (`ansible-core` + `ansible-lint`), a He
 ```bash
 # API tokens, kept outside the repo (chmod 600)
 #   HCLOUD_TOKEN: Hetzner project token (Read & Write)
-#   CLOUDFLARE_API_TOKEN: Zone:Read + DNS:Edit on the domain's zone only
+#   CLOUDFLARE_API_TOKEN: Zone:Read + DNS:Edit, only on the two zones (`domain` and `geral_domain`)
 echo 'export HCLOUD_TOKEN=...' > ~/.config/infra/secrets.env
 echo 'export CLOUDFLARE_API_TOKEN=...' >> ~/.config/infra/secrets.env
 #   Resend API key: sends the Geral's e-mails and the monitoring alerts (name kept from the Urubu News)

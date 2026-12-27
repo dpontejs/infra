@@ -9,4 +9,4 @@ configMapGenerator:
       - GERAL_API_URL=https://geral.diegoponte.dev
 images:
   - name: ghcr.io/dpontejs/hachibu
-    newTag: sha-d0479d84a61785a9f152cdd96fb8489b4711ea9c
+    newTag: sha-607053c5a2206521cc60543e4be8833b946aa066

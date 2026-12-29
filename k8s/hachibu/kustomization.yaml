@@ -9,4 +9,4 @@ configMapGenerator:
       - GERAL_API_URL=https://jogageral.com.br
 images:
   - name: ghcr.io/dpontejs/hachibu
-    newTag: sha-5965a95d7de48e95b6a7805ce546247a5111e4b2
+    newTag: sha-7b0f0fa72421d580a58797cadaf8b067cadeee22
